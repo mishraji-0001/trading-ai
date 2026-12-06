@@ -1,0 +1,13 @@
+{
+  "bias": -0.3,
+  "momentum_weight": 0.2,
+  "mean_revert_weight": 0.3,
+  "accuracy": 99.0,
+  "direction_accuracy": 51.53,
+  "samples": 250,
+  "avg_error_pct": 1.0049,
+  "trained_at": "2026-07-12T17:45:10.213549",
+  "symbol": "RELIANCE.NS",
+  "mismatches_used": 0,
+  "train_split": "200/50"
+}

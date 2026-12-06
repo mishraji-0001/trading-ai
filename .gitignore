@@ -1,0 +1,47 @@
+__pycache__/
+*.py[cod]
+*.so
+*.egg-info/
+dist/
+build/
+venv/
+env/
+.env
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+*.db
+*.sqlite3
+*.log
+logs/
+trading_ai.db
+.cache/
+
+# dependencies
+node_modules/
+venv/
+.venv/
+env/
+__pycache__/
+*.pyc
+
+# secrets
+.env
+.env.*
+!.env.example
+credentials.json
+secrets.json
+
+# build output
+dist/
+build/
+.next/
+target/
+bin/
+obj/
+*.exe
+*.log
+.DS_Store

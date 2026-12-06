@@ -1,0 +1,13 @@
+{
+  "bias": -0.3,
+  "momentum_weight": 0.1,
+  "mean_revert_weight": 0.2,
+  "accuracy": 98.75,
+  "direction_accuracy": 48.25,
+  "samples": 249,
+  "avg_error_pct": 1.2461,
+  "trained_at": "2026-07-13T13:21:28.110300",
+  "symbol": "TCS.NS",
+  "mismatches_used": 0,
+  "train_split": "199/50"
+}

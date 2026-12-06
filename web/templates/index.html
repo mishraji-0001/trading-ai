@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trading AI - Live Terminal</title>
+    <link rel="stylesheet" href="/static/dashboard.css">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+</head>
+<body>
+<div id="app">
+    <header class="terminal-header">
+        <div class="logo">
+            <span class="logo-icon">◆</span>
+            <span class="logo-text">Trading AI</span>
+            <span class="logo-badge" id="live-badge">LIVE</span>
+        </div>
+        <nav class="main-nav">
+            <button class="nav-btn active" data-view="dashboard">Dashboard</button>
+            <button class="nav-btn" data-view="charts">Charts</button>
+            <button class="nav-btn" data-view="company">Company</button>
+            <button class="nav-btn" data-view="signals">Signals</button>
+            <button class="nav-btn" data-view="prediction">Prediction</button>
+            <button class="nav-btn" data-view="risk">Risk</button>
+            <button class="nav-btn" data-view="patterns">Patterns</button>
+            <button class="nav-btn" data-view="screener">Screener</button>
+            <button class="nav-btn" data-view="backtest">Backtest</button>
+            <button class="nav-btn" data-view="calculators">Calc</button>
+            <button class="nav-btn" data-view="markets">Markets</button>
+            <button class="nav-btn" data-view="news">News</button>
+            <button class="nav-btn" data-view="paper">Paper</button>
+            <button class="nav-btn" data-view="portfolio">Portfolio</button>
+            <button class="nav-btn" data-view="options">Options</button>
+            <button class="nav-btn" data-view="earnings">Earnings</button>
+            <button class="nav-btn" data-view="sentiment">Sentiment</button>
+            <button class="nav-btn" data-view="tax">Tax</button>
+            <button class="nav-btn" data-view="heatmap">Heatmap</button>
+        </nav>
+        <div class="header-right">
+            <span class="update-timer" id="update-timer">0.000s</span>
+            <span class="market-status" id="market-status">Closed</span>
+            <span class="clock" id="clock"></span>
+            <div id="auth-section"><button id="login-btn" class="btn-sm">Login</button></div>
+        </div>
+    </header>
+
+    <div class="login-modal" id="login-modal" style="display:none">
+        <div class="modal-content">
+            <h2>Login</h2>
+            <input type="text" id="login-user" placeholder="Username" class="input-field">
+            <input type="password" id="login-pass" placeholder="Password" class="input-field">
+            <button id="login-submit" class="btn-primary" style="width:100%;margin-top:8px">Login</button>
+            <button id="login-close" class="btn-secondary" style="width:100%;margin-top:4px">Cancel</button>
+        </div>
+    </div>
+
+    <main class="main-content">
+        <!-- ═══ DASHBOARD ═══ -->
+        <section id="view-dashboard" class="view active">
+            <div class="market-ticker" id="market-ticker"></div>
+            <div class="grid-main">
+                <div class="card card-chart">
+                    <div class="card-header">
+                        <div class="chart-title">
+                            <input list="stock-list" id="dash-symbol" value="RELIANCE.NS" class="input-field input-sm" placeholder="Type symbol...">
+                            <datalist id="stock-list"></datalist>
+                            <select id="dash-tf" class="input-field input-sm"><option value="1d">Daily</option><option value="1wk">Weekly</option><option value="1mo">Monthly</option></select>
+                            <select id="dash-period" class="input-field input-sm"><option value="5d">5D</option><option value="1mo" selected>1M</option><option value="3mo">3M</option><option value="6mo">6M</option><option value="1y">1Y</option><option value="2y">2Y</option></select>
+                            <button id="dash-load" class="btn-primary btn-sm">Load</button>
+                        </div>
+                        <div class="chart-indicators">
+                            <button class="ind-btn active" data-ind="sma" title="SMA">SMA</button>
+                            <button class="ind-btn" data-ind="ema" title="EMA">EMA</button>
+                            <button class="ind-btn" data-ind="bb" title="Bollinger Bands">BB</button>
+                            <button class="ind-btn" data-ind="vol" title="Volume">VOL</button>
+                        </div>
+                    </div>
+                    <div id="main-chart" style="height:420px"></div>
+                    <div id="main-volume" style="height:100px;margin-top:4px"></div>
+                </div>
+                <div class="sidebar">
+                    <div class="card card-mini">
+                        <h3>Watchlist</h3>
+                        <div id="watchlist-panel" class="panel-scroll"></div>
+                    </div>
+                    <div class="card card-mini">
+                        <h3>Signals</h3>
+                        <div id="dash-signals" class="panel-scroll"></div>
+                    </div>
+                    <div class="card card-mini">
+                        <h3>Quick Risk</h3>
+                        <div id="dash-risk"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="grid-3-bottom">
+                <div class="card">
+                    <h3>Top Movers</h3>
+                    <div id="top-movers"></div>
+                </div>
+                <div class="card">
+                    <h3>AI Insight</h3>
+                    <div id="ai-insight"></div>
+                </div>
+                <div class="card">
+                    <h3>Prediction Preview</h3>
+                    <div id="pred-mini"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ═══ CHARTS (Advanced) ═══ -->
+        <section id="view-charts" class="view">
+            <div class="charts-grid">
+                <div class="card card-chart">
+                    <div class="card-header">
+                        <div class="chart-title">
+                            <input list="stock-list" id="c1-symbol" value="RELIANCE.NS" class="input-field input-sm" style="width:140px">
+                            <select id="c1-period" class="input-field input-sm"><option value="1mo">1M</option><option value="3mo" selected>3M</option><option value="6mo">6M</option><option value="1y">1Y</option></select>
+                            <button class="btn-primary btn-sm chart-load-btn" data-chart="1">Load</button>
+                        </div>
+                    </div>
+                    <div id="chart1" style="height:350px"></div>
+                    <div id="chart1-macd" style="height:80px;margin-top:4px"></div>
+                </div>
+                <div class="card card-chart">
+                    <div class="card-header">
+                        <div class="chart-title">
+                            <input list="stock-list" id="c2-symbol" value="TCS.NS" class="input-field input-sm" style="width:140px">
+                            <select id="c2-period" class="input-field input-sm"><option value="1mo">1M</option><option value="3mo" selected>3M</option><option value="6mo">6M</option><option value="1y">1Y</option></select>
+                            <button class="btn-primary btn-sm chart-load-btn" data-chart="2">Load</button>
+                        </div>
+                    </div>
+                    <div id="chart2" style="height:350px"></div>
+                    <div id="chart2-macd" style="height:80px;margin-top:4px"></div>
+                </div>
+            </div>
+            <div class="card" style="margin-top:16px">
+                <h3>Volume Profile</h3>
+                <div id="volume-profile" style="height:200px"></div>
+            </div>
+        </section>
+
+        <!-- ═══ PREDICTION ═══ -->
+        <section id="view-prediction" class="view">
+            <div class="grid-main">
+                <div class="card card-chart">
+                    <div class="card-header">
+                        <div class="chart-title">
+                            <input list="stock-list" id="pred-symbol" value="RELIANCE.NS" class="input-field input-sm" style="width:140px">
+                            <button id="pred-run" class="btn-primary btn-sm">Predict</button>
+                            <button id="pred-train" class="btn-accent btn-sm">Train AI</button>
+                            <button id="pred-auto" class="btn-accent btn-sm">Auto-Predict</button>
+                        </div>
+                        <div class="chart-title">
+                            <label class="pred-label"><input type="checkbox" id="pred-show-conf" checked> Confidence</label>
+                            <label class="pred-label"><input type="checkbox" id="pred-show-zones" checked> Zones</label>
+                        </div>
+                    </div>
+                    <div id="prediction-chart" style="height:480px"></div>
+                </div>
+                <div class="sidebar">
+                    <div class="card card-mini">
+                        <h3>AI Model</h3>
+                        <div id="pred-model-info"></div>
+                    </div>
+                    <div class="card card-mini">
+                        <h3>Predictions</h3>
+                        <div id="pred-table" class="panel-scroll"></div>
+                    </div>
+                    <div class="card card-mini">
+                        <h3>Accuracy Log</h3>
+                        <div id="pred-accuracy-log"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ═══ SIGNALS (AI Assistant + Regime + Confluence + Smart Alerts + Correlation) ═══ -->
+        <section id="view-signals" class="view">
+            <div class="card" style="margin-bottom:12px">
+                <div class="card-header">
+                    <div class="chart-title">
+                        <input list="stock-list" id="sig-symbol" value="RELIANCE.NS" class="input-field input-sm" style="width:140px">
+                        <button id="sig-load" class="btn-primary btn-sm">Analyze All</button>
+                    </div>
+                </div>
+            </div>
+            <div class="grid-2">
+                <div class="card">
+                    <h3>AI Trade Assistant</h3>
+                    <div id="sig-assistant"></div>
+                </div>
+                <div class="card">
+                    <h3>Market Regime</h3>
+                    <div id="sig-regime"></div>
+                </div>
+            </div>
+            <div class="grid-2" style="margin-top:12px">
+                <div class="card">
+                    <h3>Multi-Timeframe Confluence</h3>
+                    <div id="sig-confluence"></div>
+                </div>
+                <div class="card">
+                    <h3>Smart Alerts</h3>
+                    <div id="sig-alerts" class="panel-scroll" style="max-height:300px"></div>
+                </div>
+            </div>
+            <div class="card" style="margin-top:12px">
+                <h3>Correlation Matrix (Top 10 Stocks)</h3>
+                <div id="sig-correlation" style="min-height:300px"></div>
+            </div>
+            <div class="card" style="margin-top:12px">
+                <h3>Volume Profile + VWAP</h3>
+                <div id="sig-volume-chart" style="height:250px"></div>
+                <div id="sig-volume-info" style="margin-top:8px"></div>
+            </div>
+        </section>
+
+        <!-- ═══ RISK ═══ -->
+        <section id="view-risk" class="view">
+            <div class="grid-main">
+                <div class="card card-chart">
+                    <div class="card-header">
+                        <div class="chart-title">
+                            <input list="stock-list" id="risk-symbol" value="RELIANCE.NS" class="input-field input-sm" style="width:140px">
+                            <button id="risk-run" class="btn-primary btn-sm">Analyze</button>
+                            <button id="risk-auto" class="btn-accent btn-sm">Live Monitor</button>
+                        </div>
+                    </div>
+                    <div id="risk-chart" style="height:350px"></div>
+                    <div id="risk-price-chart" style="height:200px;margin-top:8px"></div>
+                </div>
+                <div class="sidebar">
+                    <div class="card card-mini">
+                        <h3>Risk Score</h3>
+                        <div id="risk-gauge"></div>
+                    </div>
+                    <div class="card card-mini">
+                        <h3>Active Risks</h3>
+                        <div id="risk-alerts" class="panel-scroll"></div>
+                    </div>
+                    <div class="card card-mini">
+                        <h3>Risk Trend</h3>
+                        <div id="risk-trend"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ═══ SCREENER ═══ -->
+        <section id="view-screener" class="view">
+            <div class="card">
+                <div class="card-header">
+                    <h3>ProScreener</h3>
+                    <div class="chart-controls">
+                        <select id="screen-preset" class="input-field input-sm">
+                            <option value="top_gainers">Top Gainers</option>
+                            <option value="top_losers">Top Losers</option>
+                            <option value="high_volume">High Volume</option>
+                            <option value="oversold_rsi">Oversold (RSI &lt; 30)</option>
+                            <option value="golden_cross">Golden Cross</option>
+                            <option value="breaking_out">Breaking Out (BB)</option>
+                        </select>
+                        <button id="run-screen" class="btn-primary btn-sm">Scan Market</button>
+                    </div>
+                </div>
+                <div id="screener-results" class="panel-scroll" style="height:500px"></div>
+            </div>
+        </section>
+
+        <!-- ═══ COMPANY DEEP DIVE ═══ -->
+        <section id="view-company" class="view">
+            <div class="card" style="margin-bottom:12px">
+                <div class="card-header">
+                    <div class="chart-title">
+                        <input list="stock-list" id="co-symbol" value="RELIANCE.NS" class="input-field input-sm" style="width:140px">
+                        <button id="co-load" class="btn-primary btn-sm">Load Company</button>
+                    </div>
+                    <div id="co-header-info"></div>
+                </div>
+            </div>
+            <div class="grid-2">
+                <div class="card">
+                    <h3>Key Metrics</h3>
+                    <div id="co-metrics"></div>
+                </div>
+                <div class="card">
+                    <h3>Fundamentals</h3>
+                    <div id="co-fundamentals"></div>
+                </div>
+            </div>
+            <div class="grid-2" style="margin-top:12px">
+                <div class="card">
+                    <h3>Summary</h3>
+                    <div id="co-summary" style="font-size:12px;line-height:1.6"></div>
+                </div>
+                <div class="card">
+                    <h3>Resistance & Support</h3>
+                    <div id="co-rs"></div>
+                </div>
+            </div>
+            <div class="grid-2" style="margin-top:12px">
+                <div class="card">
+                    <h3>Shareholding Pattern</h3>
+                    <div id="co-shareholding" style="height:250px"></div>
+                </div>
+                <div class="card">
+                    <h3>Corporate Actions</h3>
+                    <div id="co-actions" class="panel-scroll" style="max-height:250px"></div>
+                </div>
+            </div>
+            <div class="card" style="margin-top:12px">
+                <h3>Similar Stocks (Same Price Range)</h3>
+                <div id="co-similar"></div>
+            </div>
+        </section>
+
+        <!-- ═══ CALCULATORS ═══ -->
+        <section id="view-calculators" class="view">
+            <div class="grid-2">
+                <div class="card">
+                    <h3>Brokerage Calculator</h3>
+                    <div style="margin-bottom:12px">
+                        <select id="calc-broker" class="input-field input-sm" style="width:150px">
+                            <option value="zerodha">Zerodha</option><option value="upstox">Upstox</option>
+                            <option value="angel_one">Angel One</option><option value="icici_direct">ICICI Direct</option>
+                            <option value="groww">Groww</option>
+                        </select>
+                        <select id="calc-segment" class="input-field input-sm" style="width:150px">
+                            <option value="equity_delivery">Equity Delivery</option>
+                            <option value="equity_intraday">Equity Intraday</option>
+                            <option value="futures">Futures</option><option value="options">Options</option>
+                        </select>
+                        <select id="calc-side" class="input-field input-sm" style="width:80px">
+                            <option value="buy">BUY</option><option value="sell">SELL</option>
+                        </select>
+                    </div>
+                    <div style="display:flex;gap:6px;margin-bottom:12px">
+                        <input type="number" id="calc-price" placeholder="Price" class="input-field" style="width:120px">
+                        <input type="number" id="calc-qty" placeholder="Quantity" class="input-field" style="width:100px">
+                        <button id="calc-run" class="btn-primary btn-sm">Calculate</button>
+                    </div>
+                    <div id="calc-brokerage-result"></div>
+                </div>
+                <div class="card">
+                    <h3>Margin Calculator</h3>
+                    <div style="margin-bottom:12px">
+                        <select id="calc-margin-segment" class="input-field input-sm" style="width:150px">
+                            <option value="equity_intraday">Equity Intraday</option>
+                            <option value="equity_delivery">Equity Delivery</option>
+                            <option value="futures">Futures</option>
+                            <option value="options">Options</option>
+                        </select>
+                        <select id="calc-margin-product" class="input-field input-sm" style="width:100px">
+                            <option value="MIS">MIS</option><option value="CNC">CNC</option>
+                        </select>
+                    </div>
+                    <div style="display:flex;gap:6px;margin-bottom:12px">
+                        <input type="number" id="calc-margin-price" placeholder="Price" class="input-field" style="width:120px">
+                        <input type="number" id="calc-margin-qty" placeholder="Quantity" class="input-field" style="width:100px">
+                        <button id="calc-margin-run" class="btn-primary btn-sm">Calculate</button>
+                    </div>
+                    <div id="calc-margin-result"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ═══ MARKETS (Multi-section) ═══ -->
+        <section id="view-markets" class="view">
+            <div class="card" style="margin-bottom:12px">
+                <div class="card-header">
+                    <h3>Markets</h3>
+                    <div class="chart-controls">
+                        <button class="ind-btn active mkt-tab" data-mkt="fno">F&O</button>
+                        <button class="ind-btn mkt-tab" data-mkt="commodities">Commodities</button>
+                        <button class="ind-btn mkt-tab" data-mkt="ipos">IPOs</button>
+                        <button class="ind-btn mkt-tab" data-mkt="mutual-funds">MF</button>
+                        <button class="ind-btn mkt-tab" data-mkt="bonds">Bonds</button>
+                        <button class="ind-btn mkt-tab" data-mkt="corporate-fds">FDs</button>
+                        <button class="ind-btn mkt-tab" data-mkt="insurance">Insurance</button>
+                        <button class="ind-btn mkt-tab" data-mkt="pms">PMS</button>
+                    </div>
+                </div>
+                <div id="markets-content" style="min-height:400px"></div>
+            </div>
+        </section>
+
+        <!-- ═══ NEWS ═══ -->
+        <section id="view-news" class="view">
+            <div class="card">
+                <div class="card-header">
+                    <h3>Market News</h3>
+                    <div class="chart-controls">
+                        <select id="news-category" class="input-field input-sm">
+                            <option value="all">All</option><option value="market">Market</option>
+                            <option value="stocks">Stocks</option><option value="economy">Economy</option>
+                            <option value="ipo">IPO</option><option value="global">Global</option>
+                            <option value="commodities">Commodities</option>
+                        </select>
+                        <button id="news-load" class="btn-primary btn-sm">Refresh</button>
+                    </div>
+                </div>
+                <div id="news-feed" class="panel-scroll" style="height:600px"></div>
+            </div>
+        </section>
+
+        <!-- ═══ PATTERNS ═══ -->
+        <section id="view-patterns" class="view">
+            <div class="grid-main">
+                <div class="card card-chart">
+                    <div class="card-header">
+                        <div class="chart-title">
+                            <input list="stock-list" id="pat-symbol" value="RELIANCE.NS" class="input-field input-sm" style="width:140px">
+                            <select id="pat-period" class="input-field input-sm">
+                                <option value="1mo">1M</option><option value="3mo" selected>3M</option>
+                                <option value="6mo">6M</option><option value="1y">1Y</option>
+                            </select>
+                            <button id="pat-scan" class="btn-primary btn-sm">Scan Patterns</button>
+                        </div>
+                        <div class="chart-title">
+                            <label class="pred-label"><input type="checkbox" id="pat-show-bull" checked> Bullish</label>
+                            <label class="pred-label"><input type="checkbox" id="pat-show-bear" checked> Bearish</label>
+                        </div>
+                    </div>
+                    <div id="pattern-chart" style="height:420px"></div>
+                </div>
+                <div class="sidebar">
+                    <div class="card card-mini">
+                        <h3>Pattern Summary</h3>
+                        <div id="pattern-summary"></div>
+                    </div>
+                    <div class="card card-mini">
+                        <h3>Detected Patterns</h3>
+                        <div id="pattern-list" class="panel-scroll"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ═══ CALENDAR ═══ -->
+        <section id="view-calendar" class="view">
+            <div class="grid-2">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Economic Calendar</h3>
+                        <div class="chart-controls">
+                            <select id="cal-days" class="input-field input-sm">
+                                <option value="7">7 Days</option><option value="14" selected>14 Days</option>
+                                <option value="30">30 Days</option>
+                            </select>
+                            <button id="cal-load" class="btn-primary btn-sm">Refresh</button>
+                        </div>
+                    </div>
+                    <div id="calendar-events" class="panel-scroll" style="height:500px"></div>
+                </div>
+                <div>
+                    <div class="card">
+                        <h3>Today's Events</h3>
+                        <div id="calendar-today"></div>
+                    </div>
+                    <div class="card" style="margin-top:12px">
+                        <h3>Market Holidays</h3>
+                        <div id="calendar-holidays" class="panel-scroll" style="height:250px"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ═══ PAPER TRADING ═══ -->
+        <section id="view-paper" class="view">
+            <div class="grid-2">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Paper Trading Account</h3>
+                        <button id="paper-reset" class="btn-danger btn-sm">Reset Account</button>
+                    </div>
+                    <div id="paper-account"></div>
+                    <div style="margin-top:12px;border-top:1px solid var(--border);padding-top:12px">
+                        <h3 style="font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);margin-bottom:8px">Place Order</h3>
+                        <div class="add-form" style="flex-wrap:wrap">
+                            <select id="paper-side" class="input-field input-sm" style="width:70px">
+                                <option value="BUY">BUY</option><option value="SELL">SELL</option>
+                            </select>
+                            <input type="text" id="paper-symbol" list="stock-list" placeholder="Symbol" class="input-field" style="width:120px">
+                            <input type="number" id="paper-qty" placeholder="Qty" class="input-field" style="width:70px">
+                            <input type="number" id="paper-price" placeholder="Price" class="input-field" style="width:90px">
+                            <button id="paper-submit" class="btn-primary btn-sm">Order</button>
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <div class="card">
+                        <h3>Open Positions</h3>
+                        <div id="paper-positions" class="panel-scroll" style="height:250px"></div>
+                    </div>
+                    <div class="card" style="margin-top:12px">
+                        <h3>Trade History</h3>
+                        <div id="paper-history" class="panel-scroll" style="height:250px"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ═══ BACKTESTING ═══ -->
+        <section id="view-backtest" class="view">
+            <div class="grid-main">
+                <div class="card card-chart">
+                    <div class="card-header">
+                        <div class="chart-title">
+                            <input list="stock-list" id="bt-symbol" value="RELIANCE.NS" class="input-field input-sm" style="width:140px">
+                            <select id="bt-strategy" class="input-field input-sm">
+                                <option value="sma_crossover">SMA Crossover</option>
+                                <option value="rsi_reversal">RSI Reversal</option>
+                                <option value="bollinger_breakout">Bollinger Breakout</option>
+                                <option value="macd_signal">MACD Signal</option>
+                                <option value="ema_momentum">EMA Momentum</option>
+                            </select>
+                            <input type="number" id="bt-capital" placeholder="Capital" value="1000000" class="input-field input-sm" style="width:110px">
+                            <button id="bt-run" class="btn-primary btn-sm">Run Backtest</button>
+                        </div>
+                    </div>
+                    <div id="backtest-chart" style="height:350px"></div>
+                    <div id="backtest-equity" style="height:150px;margin-top:4px"></div>
+                </div>
+                <div class="sidebar">
+                    <div class="card card-mini">
+                        <h3>Results</h3>
+                        <div id="backtest-results"></div>
+                    </div>
+                    <div class="card card-mini">
+                        <h3>Strategy Info</h3>
+                        <div id="backtest-strategy-info"></div>
+                    </div>
+                    <div class="card card-mini">
+                        <h3>Trade Log</h3>
+                        <div id="backtest-trades" class="panel-scroll"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ═══ PORTFOLIO ═══ -->
+        <section id="view-portfolio" class="view">
+            <div class="grid-2">
+                <div class="card">
+                    <h3>Holdings</h3>
+                    <div id="holdings-panel" class="panel-scroll"></div>
+                    <div class="add-form">
+                        <input type="text" id="hold-symbol" list="stock-list" placeholder="Symbol (e.g. TCS.NS)" class="input-field">
+                        <input type="number" id="hold-qty" placeholder="Qty" class="input-field">
+                        <input type="number" id="hold-price" placeholder="Buy Price" class="input-field">
+                        <button id="add-hold-btn" class="btn-primary btn-sm">Add</button>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3>Portfolio P&L</h3>
+                    <div id="portfolio-chart" style="height:300px"></div>
+                </div>
+            </div>
+            <div class="card" style="margin-top:16px">
+                <h3>Portfolio Analysis</h3>
+                <div id="portfolio-analysis"></div>
+            </div>
+        </section>
+
+        <!-- ═══ OPTIONS STRATEGY BUILDER ═══ -->
+        <section id="view-options" class="view">
+            <div class="grid-2">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Strategy Builder</h3>
+                        <select id="opt-strategy" class="input-field" style="width:200px">
+                            <option value="covered_call">Covered Call</option>
+                            <option value="protective_put">Protective Put</option>
+                            <option value="long_straddle">Long Straddle</option>
+                            <option value="short_straddle">Short Straddle</option>
+                            <option value="long_strangle">Long Strangle</option>
+                            <option value="bull_call_spread">Bull Call Spread</option>
+                            <option value="bear_put_spread">Bear Put Spread</option>
+                            <option value="iron_condor">Iron Condor</option>
+                            <option value="butterfly_spread">Butterfly Spread</option>
+                            <option value="collar">Collar</option>
+                            <option value="calendar_spread">Calendar Spread</option>
+                            <option value="diagonal_spread">Diagonal Spread</option>
+                        </select>
+                    </div>
+                    <div class="control-bar">
+                        <input type="text" id="opt-symbol" list="stock-list" value="RELIANCE.NS" class="input-field input-sm">
+                        <input type="number" id="opt-expiry" value="30" class="input-field input-sm" placeholder="Days" style="width:60px">
+                        <input type="number" id="opt-contracts" value="1" class="input-field input-sm" placeholder="Lots" style="width:50px">
+                        <button id="opt-build" class="btn-primary btn-sm">Build</button>
+                    </div>
+                    <div id="opt-result" class="panel-scroll" style="min-height:400px"></div>
+                </div>
+                <div class="card">
+                    <h3>P&L Diagram</h3>
+                    <div id="opt-pnl-chart" style="height:350px"></div>
+                    <h3 style="margin-top:12px">Option Chain</h3>
+                    <div id="opt-chain" class="panel-scroll" style="max-height:250px"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ═══ EARNINGS CALENDAR ═══ -->
+        <section id="view-earnings" class="view">
+            <div class="grid-2">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Upcoming Earnings</h3>
+                        <div class="control-bar">
+                            <input type="text" id="earn-symbol" list="stock-list" value="RELIANCE.NS" class="input-field input-sm" style="width:150px">
+                            <button id="earn-search" class="btn-primary btn-sm">Search</button>
+                        </div>
+                    </div>
+                    <div id="earn-calendar" class="panel-scroll" style="min-height:400px"></div>
+                </div>
+                <div class="card">
+                    <h3>Stock Earnings Detail</h3>
+                    <div id="earn-detail" class="panel-scroll" style="min-height:200px"></div>
+                    <h3 style="margin-top:12px">Sector Heatmap</h3>
+                    <div id="earn-heatmap" style="min-height:200px"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ═══ SENTIMENT DASHBOARD ═══ -->
+        <section id="view-sentiment" class="view">
+            <div class="grid-2">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Stock Sentiment</h3>
+                        <div class="control-bar">
+                            <input type="text" id="sent-symbol" list="stock-list" value="RELIANCE.NS" class="input-field input-sm" style="width:150px">
+                            <button id="sent-search" class="btn-primary btn-sm">Analyze</button>
+                        </div>
+                    </div>
+                    <div id="sent-stock" class="panel-scroll" style="min-height:400px"></div>
+                </div>
+                <div class="card">
+                    <h3>Market Overview</h3>
+                    <div id="sent-market" class="panel-scroll" style="min-height:300px"></div>
+                    <h3 style="margin-top:12px">Social Trending</h3>
+                    <div id="sent-social" class="panel-scroll" style="min-height:150px"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ═══ TAX OPTIMIZER ═══ -->
+        <section id="view-tax" class="view">
+            <div class="grid-2">
+                <div class="card">
+                    <h3>Tax Harvesting Suggestions</h3>
+                    <div id="tax-harvest" class="panel-scroll" style="min-height:300px">
+                        <button id="tax-run" class="btn-primary btn-sm" style="margin-bottom:8px">Analyze Portfolio</button>
+                    </div>
+                    <h3 style="margin-top:12px">Wash Sale Detector</h3>
+                    <div id="tax-wash" class="panel-scroll" style="min-height:150px"></div>
+                </div>
+                <div class="card">
+                    <h3>Tax Regime Comparison</h3>
+                    <div class="control-bar" style="margin-bottom:8px">
+                        <label style="font-size:11px;color:var(--text-muted)">Annual Income:</label>
+                        <input type="number" id="tax-income" value="1000000" class="input-field input-sm" style="width:120px">
+                        <button id="tax-regime-btn" class="btn-primary btn-sm">Compare</button>
+                    </div>
+                    <div id="tax-regime"></div>
+                    <h3 style="margin-top:12px">Transaction Cost Calculator</h3>
+                    <div class="control-bar" style="margin-bottom:8px">
+                        <input type="number" id="tax-tcv" value="100000" class="input-field input-sm" placeholder="Trade Value" style="width:120px">
+                        <button id="tax-tc-btn" class="btn-primary btn-sm">Calculate</button>
+                    </div>
+                    <div id="tax-tc"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ═══ HEATMAP ═══ -->
+        <section id="view-heatmap" class="view">
+            <div class="card">
+                <div class="card-header">
+                    <h3>Sector Heatmap</h3>
+                    <button id="heatmap-refresh" class="btn-primary btn-sm">Refresh</button>
+                </div>
+                <div id="sector-heatmap" style="min-height:500px"></div>
+            </div>
+        </section>
+
+        <!-- ═══ AI ANALYSIS ═══ -->
+        <section id="view-analysis" class="view">
+            <div class="grid-main">
+                <div class="card card-chart">
+                    <div class="card-header">
+                        <h3>AI Stock Analysis</h3>
+                        <div class="chart-controls">
+                            <input type="text" id="analysis-symbol" list="stock-list" placeholder="Symbol (e.g. RELIANCE)" class="input-field input-sm" style="width:200px">
+                            <button id="run-analysis" class="btn-primary btn-sm">Analyze</button>
+                        </div>
+                    </div>
+                    <div id="analysis-result" class="panel-scroll" style="min-height:400px"></div>
+                </div>
+                <div class="sidebar">
+                    <div class="card card-mini">
+                        <h3>Sentiment</h3>
+                        <div id="ai-sentiment"></div>
+                    </div>
+                    <div class="card card-mini">
+                        <h3>Pattern Detection</h3>
+                        <div id="ai-patterns"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+</div>
+<script src="/static/dashboard.js"></script>
+</body>
+</html>

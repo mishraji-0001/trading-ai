@@ -1,0 +1,56 @@
+{
+  "sector_rotation": {
+    "bull_market_favorites": ["IT", "Banking", "Auto", "Real Estate"],
+    "bear_market_shelter": ["FMCG", "Pharma", "Oil & Gas"],
+    "early_recovery": ["Banking", "Infrastructure", "Metals"],
+    "late_cycle": ["Oil & Gas", "Metals", "Infrastructure"]
+  },
+  "sector_etfs": {
+    "IT": "NIFTY IT",
+    "Banking": "NIFTY Bank",
+    "Auto": "NIFTY Auto",
+    "Pharma": "NIFTY Pharma",
+    "FMCG": "NIFTY FMCG",
+    "Metal": "NIFTY Metal",
+    "Real Estate": "NIFTY Realty",
+    "Infrastructure": "NIFTY Infra",
+    "Energy": "NIFTY Energy",
+    "PSE": "NIFTY PSE",
+    "Media": "NIFTY Media",
+    "IT": "NIFTY IT",
+    "Banking": "NIFTY Bank",
+    "Auto": "NIFTY Auto",
+    "Pharma": "NIFTY Pharma"
+  },
+  "market_sentiment_indicators": {
+    "vix_high": {
+      "threshold": 25,
+      "meaning": "High fear in market",
+      "action": "Defensive stocks, reduce positions"
+    },
+    "vix_low": {
+      "threshold": 12,
+      "meaning": "Low fear, complacency",
+      "action": "Be cautious of sudden moves"
+    },
+    "fii_buying": {
+      "meaning": "Foreign Institutional Investors buying",
+      "impact": "Bullish signal"
+    },
+    "fii_selling": {
+      "meaning": "Foreign Institutional Investors selling",
+      "impact": "Bearish signal"
+    },
+    "dii_buying": {
+      "meaning": "Domestic Institutional Investors buying",
+      "impact": "Supportive of market"
+    }
+  },
+  "seasonal_patterns": {
+    "january_effect": "Usually positive start to year",
+    "budget_day": "Volatility around Feb budget",
+    "monsoon_season": "Impact on agriculture and FMCG",
+    "q4_results": "March-April results season",
+    "diwali_muhurat": "Historically positive trading day"
+  }
+}

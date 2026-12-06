@@ -1,0 +1,13 @@
+{
+  "bias": 0.3,
+  "momentum_weight": 0.1,
+  "mean_revert_weight": 0.15,
+  "accuracy": 98.99,
+  "direction_accuracy": 44.54,
+  "samples": 250,
+  "avg_error_pct": 1.0053,
+  "trained_at": "2026-07-12T17:46:12.430235",
+  "symbol": "HDFCBANK.NS",
+  "mismatches_used": 0,
+  "train_split": "200/50"
+}

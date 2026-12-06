@@ -1,0 +1,105 @@
+{
+  "candlestick_patterns": {
+    "bullish_engulfing": {
+      "signal": "bullish",
+      "description": "Large green candle engulfs previous red candle",
+      "reliability": "high",
+      "action": "BUY"
+    },
+    "bearish_engulfing": {
+      "signal": "bearish",
+      "description": "Large red candle engulfs previous green candle",
+      "reliability": "high",
+      "action": "SELL"
+    },
+    "doji": {
+      "signal": "neutral",
+      "description": "Indecision candle, small body with long wicks",
+      "reliability": "medium",
+      "action": "WAIT"
+    },
+    "hammer": {
+      "signal": "bullish",
+      "description": "Small body at top, long lower shadow",
+      "reliability": "medium",
+      "action": "BUY"
+    },
+    "shooting_star": {
+      "signal": "bearish",
+      "description": "Small body at bottom, long upper shadow",
+      "reliability": "medium",
+      "action": "SELL"
+    },
+    "morning_star": {
+      "signal": "bullish",
+      "description": "Three-candle reversal at bottom",
+      "reliability": "high",
+      "action": "BUY"
+    },
+    "evening_star": {
+      "signal": "bearish",
+      "description": "Three-candle reversal at top",
+      "reliability": "high",
+      "action": "SELL"
+    }
+  },
+  "chart_patterns": {
+    "head_and_shoulders": {
+      "signal": "bearish",
+      "description": "Reversal pattern with three peaks",
+      "action": "SELL"
+    },
+    "inverse_head_and_shoulders": {
+      "signal": "bullish",
+      "description": "Reversal pattern with three troughs",
+      "action": "BUY"
+    },
+    "double_top": {
+      "signal": "bearish",
+      "description": "Two peaks at same resistance level",
+      "action": "SELL"
+    },
+    "double_bottom": {
+      "signal": "bullish",
+      "description": "Two troughs at same support level",
+      "action": "BUY"
+    },
+    "ascending_triangle": {
+      "signal": "bullish",
+      "description": "Flat resistance, rising support",
+      "action": "BUY"
+    },
+    "descending_triangle": {
+      "signal": "bearish",
+      "description": "Flat support, falling resistance",
+      "action": "SELL"
+    },
+    "bull_flag": {
+      "signal": "bullish",
+      "description": "Continuation pattern after uptrend",
+      "action": "BUY"
+    },
+    "bear_flag": {
+      "signal": "bearish",
+      "description": "Continuation pattern after downtrend",
+      "action": "SELL"
+    }
+  },
+  "volume_patterns": {
+    "high_volume_breakout": {
+      "signal": "bullish",
+      "description": "Price breaks resistance with 2x avg volume",
+      "action": "BUY"
+    },
+    "low_volume_rally": {
+      "signal": "weak_bullish",
+      "description": "Price rises on low volume",
+      "action": "CAUTION"
+    },
+    "volume_spike_at_top": {
+      "signal": "bearish",
+      "description": "High volume at resistance with reversal",
+      "action": "SELL"
+    }
+  }
+}
